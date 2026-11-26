@@ -112,3 +112,51 @@
     display: none;
   }
 }
+
+/* ===== 代码块「复制」按钮 =====
+   由 assets/copy-code.js 在 .post-content 里逐个代码块插入，
+   挂在最外层容器右上角（不随代码横向滚动跑掉）。 */
+.code-block {
+  position: relative;
+}
+
+.code-copy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 1;
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-family: inherit;
+  color: #828282;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.code-block:hover .code-copy,
+.code-copy:focus {
+  opacity: 1;
+}
+
+.code-copy:hover {
+  color: #2a7ae2;
+  border-color: #b9d3f5;
+}
+
+.code-copy.is-copied {
+  opacity: 1;
+  color: #2a7ae2;
+  border-color: #b9d3f5;
+}
+
+/* 触屏没有 hover，按钮保持可见 */
+@media (hover: none) {
+  .code-copy {
+    opacity: 0.9;
+  }
+}

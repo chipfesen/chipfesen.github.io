@@ -30,4 +30,8 @@ layout: default
   <script src="{{ '/assets/toc.js' | relative_url }}"></script>
   {%- endif -%}
 
+  {%- if page.copy_code -%}
+  <script src="{{ '/assets/copy-code.js' | relative_url }}"></script>
+  {%- endif -%}
+
 </article>
