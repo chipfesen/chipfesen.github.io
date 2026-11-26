@@ -32,6 +32,7 @@ title: "AFL 源码分析"
 date: 2026-09-08 21:40:00 +0800
 permalink: /AFL/
 toc: true
+copy_code: true
 ---
 
 """

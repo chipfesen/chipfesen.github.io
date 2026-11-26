@@ -4,6 +4,7 @@ title: "关于qemu逃逸的学习笔记"
 date: 2026-11-12 17:05:13 +0800
 permalink: /qemu/
 toc: true
+copy_code: true
 ---
 
 <div class="blank-gap" style="height:2.00em"></div>

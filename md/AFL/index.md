@@ -4,6 +4,7 @@ title: "AFL 源码分析"
 date: 2026-09-08 21:40:00 +0800
 permalink: /AFL/
 toc: true
+copy_code: true
 ---
 
 此文档是对于AFL部分源码进行分析并调试的笔记,通过学习AFL源码来学习fuzz,掌握部分fuzzer的要领

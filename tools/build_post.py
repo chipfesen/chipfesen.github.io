@@ -189,6 +189,7 @@ def main():
         "date: %s\n"
         "permalink: %s\n"
         "toc: true\n"
+        "copy_code: true\n"
         "---\n\n" % (title.replace('"', '\\"'), date_str, permalink)
     )
 
