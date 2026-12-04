@@ -1,5 +1,9 @@
 /* 从正文标题自动生成左侧目录。
-   不需要在 Markdown 里写任何标记，标题的层级关系原样映射成目录的嵌套层级。 */
+   不需要在 Markdown 里写任何标记，标题的层级关系原样映射成目录的嵌套层级。
+
+   折叠状态统一用 li 上的 .is-open 类表示（不是内联 style.display）：
+   箭头和子列表显隐都在 main.scss 里按「有 .is-open」和「没有 .is-open」两套规则写，
+   这样 ▸ / ▾ 两种箭头各归各的状态，不会共用同一个字形。 */
 (function () {
   var content = document.querySelector('.post-content');
   var listEl = document.getElementById('toc-list');
@@ -32,9 +36,9 @@
       li.appendChild(a);
       if (n.children.length) {
         li.className = 'has-children';
-        var sub = render(n.children, depth + 1);
-        if (depth >= DEFAULT_DEPTH) sub.style.display = 'none';
-        li.appendChild(sub);
+        // 深度未超过默认层级就默认展开；更深的层级点开才展开
+        if (depth < DEFAULT_DEPTH) li.classList.add('is-open');
+        li.appendChild(render(n.children, depth + 1));
       }
       ul.appendChild(li);
     });
@@ -43,18 +47,18 @@
 
   listEl.appendChild(render(root.children, 1));
 
-  // 折叠 / 展开
+  // 折叠 / 展开：只切类，样式由 CSS 决定
   listEl.addEventListener('click', function (e) {
     var a = e.target.closest('a');
     if (!a) return;
     var li = a.parentNode;
-    var sub = li.querySelector('ul');
-    if (sub && !e.ctrlKey && !e.metaKey) {
-      sub.style.display = sub.style.display === 'none' ? '' : 'none';
-      e.preventDefault();
-    } else if (sub) {
-      sub.style.display = '';
+    if (!li.classList.contains('has-children')) return;
+    if (e.ctrlKey || e.metaKey) {          // Ctrl/Cmd+点击 = 直接跳转
+      li.classList.add('is-open');
+      return;
     }
+    li.classList.toggle('is-open');
+    e.preventDefault();
   });
 
   var toggle = document.getElementById('toc-toggle');
@@ -87,6 +91,16 @@
 
   var current = null;
 
+  function expandAncestors(link) {
+    var el = link.parentNode;
+    while (el && el !== listEl) {
+      if (el.tagName === 'UL' && el.parentNode && el.parentNode.tagName === 'LI') {
+        el.parentNode.classList.add('is-open');   // 祖先 li 展开，当前项才可见
+      }
+      el = el.parentNode;
+    }
+  }
+
   function highlight() {
     var y = window.pageYOffset + 100;
     // 二分查找：最后一个位置 <= y 的标题即当前章节，纯数值比较，不碰 DOM
@@ -104,13 +118,7 @@
     var a = links[current.id];
     if (!a) return;
     a.classList.add('active');
-
-    // 展开祖先节点，保证当前项可见
-    var p = a.parentNode.parentNode;
-    while (p && p !== listEl) {
-      if (p.tagName === 'UL' && p.style.display === 'none') p.style.display = '';
-      p = p.parentNode;
-    }
+    expandAncestors(a);
 
     var box = listEl.getBoundingClientRect(), ab = a.getBoundingClientRect();
     if (ab.top < box.top || ab.bottom > box.bottom) {

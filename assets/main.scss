@@ -4,6 +4,28 @@
 
 @import "minima";
 
+/* ===== 固定顶栏 =====
+   minima 的 .site-header 默认 position: relative，跟着正文一起滚走。
+   改成 sticky 后博客名与「首页」始终贴在视口顶部；背景色取 body 的 #fdfdfd，
+   避免正文从下面透出来。border-top/bottom 仍由主题提供，滚动时的分隔感保留。 */
+.site-header {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #fdfdfd;
+}
+
+/* 顶栏固定在顶部后，目录跳转要把标题让到顶栏下方，否则标题会被盖住 */
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4,
+.post-content h5,
+.post-content h6 {
+  scroll-margin-top: 80px;
+}
+
 /* ===== 自定义排版 ===== */
 
 /* 图片留白：上下不对称
@@ -101,9 +123,28 @@
   font-weight: 600;
 }
 
+/* 有子项的条目：折叠与展开各用一套箭头，不再共用同一个字形。
+   折叠 = ▸（朝右，表示还能展开）；展开 = ▾（朝下，表示可以收起）。
+   子列表的显隐也交给这两个状态类，JS 不再写内联 style。 */
+.toc-list li.has-children > ul {
+  display: none;
+}
+
+.toc-list li.has-children.is-open > ul {
+  display: block;
+}
+
 .toc-list li.has-children > a::before {
-  content: "▸ ";
-  color: #bbb;
+  content: "▸";
+  display: inline-block;
+  width: 14px;
+  margin-right: 2px;
+  color: #b0b0b0;
+}
+
+.toc-list li.has-children.is-open > a::before {
+  content: "▾";
+  color: #2a7ae2;
 }
 
 /* 视口不够宽就收起目录，避免压住正文 */
