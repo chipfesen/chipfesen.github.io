@@ -18,3 +18,9 @@ exclude:
   - md/AFL/AFL源码分析.md
   - md/CVE-2026-8260/2026-10-13-CVE-2026-8260.md
   - tools/
+
+# 站内日期统一为数字的年-月-日。
+# _layouts/post.html 里读的是 site.minima.date_format，不配这一项就会回退到
+# 主题默认的 "%b %-d, %Y"（即英文的 Dec 4, 2026）。
+minima:
+  date_format: "%Y-%m-%d"
