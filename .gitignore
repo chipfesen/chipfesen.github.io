@@ -6,3 +6,6 @@ Gemfile.lock
 
 # unpublished vulnerability report - do not commit
 md/RG-EW1300G/
+
+# 文章附带的工具源码：只在本地保留，不发布到公开仓库
+md/PWN的一些小工具/小工具/
