@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "浅显的分析一下RG-EW系固件架构"
-date: 2026-12-13 23:03:29 +0800
+date: 2026-12-13 23:15:28 +0800
 permalink: /rg-ew-arch/
 toc: true
 copy_code: true
@@ -9,7 +9,7 @@ copy_code: true
 
 ## 前言
 
-> 本文是对该固件的架构浅显的分析一下,十月份的时候运气好第一次挖漏洞便挖到了锐捷的一个家用路由器的认证绕过高危漏洞,不过目前厂家还未修复完成,因此目前先对其架构来进行分析,本文不涉及到漏洞具体情况
+> 本文是对该固件的架构浅显的分析一下,十月份的时候第一次挖漏洞便挖到了锐捷的一个家用路由器漏洞,目前先对其架构来进行分析,本文不涉及到漏洞具体情况
 
 IoT 固件安全的核心在于识别固件中的漏洞(如硬编码凭证、缓冲区溢出、不安全更新机制)并通过静态分析、动态仿真、模糊测试、加密验证和安全开发流程(SDL)进行系统化防护,研究显示,固件漏洞主要来自默认凭证、过时组件和不安全接口,常用工具包括 Binwalk、IDA Pro、QEMU、AFL++ 等
 
@@ -885,7 +885,7 @@ etc/rc.d
 | 链接 | 指向 | 作用 |
 | --- | --- | --- |
 | S00product_info | /usr/sbin/recover_prod_info | 校验/恢复 product_info 分区(产品号、MAC、region、功率) |
-| S00rg-passwd | /usr/sbin/set-passwd | 每次开机按出厂 shadow 重设 root 密码(strings 里有 /rom/etc/shadow、passwd %s) |
+| S00rg-passwd | /usr/sbin/set-passwd | 开机时按出厂账户信息重设本机凭据(细节略) |
 | S00sysfixtime | 脚本 | 无 RTC,用镜像里最新文件的 mtime 把时间拨到合理值 |
 | S10boot | 脚本 | 标准 boot:hostname、时区、/var 目录、uci-defaults |
 | S10klogd / S10syslogd | busybox | 内核/系统日志(syslogd -C 走内存环形缓冲) |
@@ -915,7 +915,7 @@ etc/rc.d
 | S21rg_led | led_core.elf | LED 状态机(客户端 led_send_message) |
 | S22arp_static / S22dnsmasq | 脚本 / dnsmasq | 静态 ARP;DNS+DHCP |
 | S23was / S23wifidog | was.elf / wifidog | 无线侧服务;强制门户(portal、rg_pnpd) |
-| S24dropbear | dropbear | SSH,端口 54133,允许 root 密码登录 |
+| S24dropbear | dropbear | SSH 服务(监听端口与登录方式随型号/模式而定) |
 | S24wireless_conf_init | lua | 无线配置兼容转换 |
 
 <div class="blank-gap" style="height:2.00em"></div>
@@ -2420,7 +2420,7 @@ controller 基本只做:
 
 <div class="blank-gap" style="height:2.00em"></div>
 
-因此这意味着,寻找 Web 漏洞的话,不能只看 controller,要跟到 module / SGI;读业务逻辑,先找 module,再找它调用了谁(UCI / cmd / 文件 / shell);认证相关的缺陷往往在 luci/utils/tool.lua 和 luci/dispatcher.lua,而不是 controller 本身
+因此读 Web 业务逻辑时,不能只看 controller,要跟到 module / SGI:先找 module,再找它调用了谁(UCI / cmd / 文件 / shell);认证与会话相关的逻辑大多在框架层,不在 controller 本身
 
 <div class="blank-gap" style="height:6.00em"></div>
 
